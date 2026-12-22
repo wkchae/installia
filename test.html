@@ -6,7 +6,7 @@
             name="viewport"
             content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
-    <title>Kaon Hybrid Bridge Test</title>
+    <title>PANTOS INSTALLIA 브릿지 테스트</title>
     <script>
         (function () {
           try {
@@ -119,59 +119,6 @@
           gap: 10px;
         }
 
-        .file-row {
-          display: flex;
-          gap: 10px;
-          flex-direction: column;
-          flex-wrap: nowrap;
-          align-items: flex-start;
-        }
-        .file-cell {
-          width: 100%;
-          min-width: 0;
-          display: flex;
-          align-items: center;
-          gap: 8px;
-        }
-        .file-input {
-          position: absolute;
-          width: 1px;
-          height: 1px;
-          padding: 0;
-          margin: -1px;
-          overflow: hidden;
-          clip: rect(0, 0, 0, 0);
-          white-space: nowrap;
-          border: 0;
-        }
-        .file-btn {
-          flex: 0 0 auto;
-          background: var(--card-bg);
-          border: 1px solid var(--border-color);
-          border-radius: 8px;
-          padding: 12px;
-          font-size: 0.9rem;
-          color: var(--text-main);
-          cursor: pointer;
-          transition: all 0.2s;
-          text-align: center;
-          font-weight: 500;
-          user-select: none;
-          white-space: nowrap;
-        }
-        .file-btn:active {
-          transform: scale(0.98);
-          background-color: var(--bg-color);
-        }
-        .file-name {
-          flex: 1;
-          min-width: 0;
-          font-size: 0.85rem;
-          color: var(--text-sub);
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-        }
         button {
           background: var(--card-bg);
           border: 1px solid var(--border-color);
@@ -188,6 +135,11 @@
           transform: scale(0.98);
           background-color: var(--bg-color);
         }
+
+        .hint { font-size: 0.8rem; color: var(--text-sub); margin: 4px 0; line-height: 1.5; }
+        .scan-list { list-style: none; font-size: 0.9rem; word-break: break-all; }
+        .scan-list li { padding: 6px 0; border-bottom: 1px solid var(--border-color); }
+        .photo-preview { display: none; max-width: 100%; max-height: 240px; border-radius: 8px; }
 
         /* Console Area */
         .console-wrap {
@@ -244,7 +196,7 @@
 </head>
 <body data-theme="system">
 <header>
-    <h1>Hybrid Bridge Test</h1>
+    <h1>PANTOS INSTALLIA</h1>
     <button
             onclick="location.reload()"
             style="padding: 6px 12px; font-size: 0.8rem"
@@ -254,17 +206,63 @@
 </header>
 
 <div class="container">
-    <!-- 브릿지 폴리필 진단 -->
+    <!-- 스캔 -->
     <div class="section">
-        <div class="section-title">브릿지 폴리필 진단</div>
-        <p style="font-size: 0.85rem; color: var(--text-sub); margin-bottom: 12px; line-height: 1.5">
-            앱 내부 WebView에서 실행하세요. 일반 브라우저는 원본 채널(HybridBridge/webkit)이 없어 검증 불가합니다.<br/>
-            실제 구형폰 재현이 아닌, jsToNative 래퍼 누락 상황의 모의 검증입니다.
-        </p>
+        <div class="section-title">스캔</div>
         <div class="btn-grid">
-            <button onclick="bridgeDiagnosticStatus()">상태 확인</button>
-            <button id="bridgeDiagBtnMissing" onclick="bridgeDiagnosticMissingThenRecover()">4초 누락 → 복구 테스트</button>
-            <button id="bridgeDiagBtnBio" onclick="bridgeDiagnosticBiometric()">폴리필 생체인증</button>
+            <button onclick="scanQRCode()">QR 스캔</button>
+            <button onclick="scanBarcode(false)">바코드 1건</button>
+            <button onclick="scanBarcode(true)">바코드 연속</button>
+            <button onclick="stopScanBarcode()">바코드 닫기</button>
+        </div>
+        <ul class="scan-list" id="scanList"></ul>
+    </div>
+
+    <!-- 사진 -->
+    <div class="section">
+        <div class="section-title">사진</div>
+        <div class="btn-grid">
+            <button onclick="takePhoto('camerax')">카메라</button>
+            <button onclick="takePhoto('gallery')">갤러리</button>
+        </div>
+        <p class="hint" id="photoInfo"></p>
+        <img class="photo-preview" id="photoPreview" alt=""/>
+    </div>
+
+    <!-- PDF -->
+    <div class="section">
+        <div class="section-title">PDF</div>
+        <div class="btn-grid">
+            <button onclick="openPdf()">PDF 뷰어</button>
+        </div>
+    </div>
+
+    <!-- 전화 -->
+    <div class="section">
+        <div class="section-title">전화</div>
+        <div class="btn-grid">
+            <button onclick="callTelephone()">바로 전화</button>
+        </div>
+    </div>
+
+    <!-- 브라우저 -->
+    <div class="section">
+        <div class="section-title">브라우저</div>
+        <div class="btn-grid">
+            <button onclick="callBrowser()">외부 브라우저</button>
+            <button onclick="inAppBrowser()">인앱 브라우저</button>
+            <button onclick="popupUrl()">내부 팝업</button>
+        </div>
+    </div>
+
+    <!-- 시스템 -->
+    <div class="section">
+        <div class="section-title">시스템</div>
+        <div class="btn-grid">
+            <button onclick="networkState()">네트워크 상태</button>
+            <button onclick="deviceInfo()">디바이스 정보</button>
+            <button onclick="openAppSettings()">설정창</button>
+            <button onclick="openAppSettings('lockAndPassword')">보안 설정창</button>
         </div>
     </div>
 
@@ -272,63 +270,23 @@
     <div class="section">
         <div class="section-title">푸시</div>
         <div class="btn-grid">
-            <button onclick="initPushTopic()">토픽목록 초기화</button>
-            <button onclick="getPushStatus()">알림상태</button>
-            <button onclick="getPushToken()">FCM토큰</button>
-            <button onclick="setPushStatus('NEW_TEST_TOPIC1', true)">테스트토픽1 켜기</button>
-            <button onclick="setPushStatus('NEW_TEST_TOPIC1', false)">테스트토픽1 끄기</button>
-            <button onclick="setPushStatus('NEW_TEST_TOPIC2', true)">테스트토픽2 켜기</button>
-            <button onclick="setPushStatus('NEW_TEST_TOPIC2', false)">테스트토픽2 끄기</button>
-            <button onclick="setPushStatus('NEW_TEST_TOPIC3', true)">테스트토픽3 켜기</button>
-            <button onclick="setPushStatus('NEW_TEST_TOPIC3', false)">테스트토픽3 끄기</button>
-            <button onclick="setPushStatus('NEW_TEST_TOPIC4', true)">테스트토픽4 켜기</button>
-            <button onclick="setPushStatus('NEW_TEST_TOPIC4', false)">테스트토픽4 끄기</button>
-
-
+            <button onclick="getPushStatus()">알림 상태</button>
+            <button onclick="getPushToken()">FCM 토큰</button>
+            <button onclick="setPushStatus(true)">푸시 켜기</button>
+            <button onclick="setPushStatus(false)">푸시 끄기</button>
         </div>
     </div>
 
-    <!-- Image Section -->
+    <!-- 위치 -->
     <div class="section">
-        <div class="section-title">이미지(base64)</div>
-        <div class="btn-grid">
-            <button onclick="takePhoto('camerax')">카메라</button>
-            <button onclick="takePhoto('gallery')">갤러리</button>
-        </div>
-    </div>
-
-    <!-- File Section -->
-    <div class="section">
-        <div class="section-title">파일(input type)</div>
-        <div class="file-row">
-            <div class="file-cell">
-                <label class="file-btn" for="fileInputAny">파일 선택</label>
-                <input class="file-input" type="file" accept="*/*" id="fileInputAny"/>
-                <span class="file-name" id="fileNameAny"></span>
-            </div>
-        </div>
-    </div>
-
-    <!-- QR Section -->
-    <div class="section">
-        <div class="section-title">스캔</div>
-        <div class="btn-grid">
-            <button onclick="scanQR()">QR스캔</button>
-            <button onclick="scanQRLogin()">QR로그인</button>
-            <button onclick="scanQRMulti()">QR멀티스캔</button>
-        </div>
-    </div>
-
-    <!-- Location Section -->
-    <div class="section">
-        <div class="section-title">위치정보</div>
+        <div class="section-title">위치</div>
         <div class="btn-grid">
             <button onclick="locationEnable()">위치 권한 켜기</button>
-            <button onclick="locationInfo()">위치정보 획득</button>
+            <button onclick="locationInfo()">위치 정보 조회</button>
         </div>
     </div>
 
-    <!-- Feedback Section -->
+    <!-- 피드백 -->
     <div class="section">
         <div class="section-title">피드백</div>
         <div class="btn-grid">
@@ -337,111 +295,33 @@
         </div>
     </div>
 
-    <!-- Dark Mode Section -->
-    <div class="section">
-        <div class="section-title">테마</div>
-        <div class="btn-grid">
-            <button onclick="setThemeMode('dark')">다크모드</button>
-            <button onclick="setThemeMode('light')">라이트모드</button>
-            <button onclick="setThemeMode('system')">시스템모드</button>
-        </div>
-    </div>
-
-    <!-- Device System -->
-    <div class="section">
-        <div class="section-title">시스템</div>
-        <div class="btn-grid">
-            <button onclick="networkState()">네트워크</button>
-            <button onclick="openAppSettings()">설정창</button>
-            <button onclick="openAppSettings('lockAndPassword')">보안 설정창</button>
-        </div>
-    </div>
-
-    <!-- UI Controls -->
-    <div class="section">
-        <div class="section-title">UI 컨트롤</div>
-        <div class="btn-grid">
-            <button onclick="showAlert()">Alert</button>
-            <button onclick="toast()">토스트</button>
-            <button onclick="dialog()">다이얼로그</button>
-            <button onclick="showLoadingProgress()">로딩바 표시</button>
-            <button onclick="hideLoadingProgress()">로딩바 가리기</button>
-        </div>
-    </div>
-
-    <!-- App & Browser Section -->
-    <!-- Browser -->
-    <div class="section">
-        <div class="section-title">브라우저</div>
-        <div class="btn-grid">
-            <button onclick="inAppBrowser()">인앱 브라우저</button>
-            <button onclick="inAppPostBrowser()">인앱 브라우저(POST)</button>
-            <button onclick="externalBrowser()">외부 브라우저</button>
-            <button onclick="popupUrl()">내부 팝업</button>
-        </div>
-    </div>
-
-    <!-- OZ Report Viewer -->
-    <div class="section">
-        <div class="section-title">리포트 뷰어 (OZ)</div>
-        <div class="btn-grid">
-            <button onclick="ozReport('prod')">OZ 뷰어 (운영)</button>
-            <button onclick="ozReport('dev')">OZ 뷰어 (개발)</button>
-        </div>
-    </div>
-
-    <!-- App Control -->
+    <!-- 앱 관리 -->
     <div class="section">
         <div class="section-title">앱 관리</div>
         <div class="btn-grid">
-            <button onclick="deviceInfo()">디바이스정보</button>
-            <button onclick="fileDownload()">파일다운로드</button>
-            <button onclick="launchApp()">외부앱 실행</button>
-            <button onclick="finishApp()">앱종료</button>
+            <button onclick="launchApp()">외부 앱 실행</button>
+            <button onclick="fileDownload()">파일 다운로드</button>
+            <button onclick="finishApp()">앱 종료</button>
         </div>
     </div>
 
-    <div class="section">
-        <div class="section-title">결제</div>
-        <div class="btn-grid">
-            <button onclick="paymentCard()">카드결제</button>
-            <button onclick="paymentCash()">현금결제</button>
-            <button onclick="paymentCardCancel()">카드취소</button>
-            <button onclick="paymentCashCancel()">현금취소</button>
-            <button onclick="paymentReceiptCancel()">영수증취소</button>
-            <button onclick="paymentLogin()">페이앳 로그인</button>
-        </div>
-    </div>
-
-    <!-- Data & Security Section -->
-    <!-- Data Storage -->
+    <!-- 데이터 저장소 -->
     <div class="section">
         <div class="section-title">데이터 저장소</div>
         <div class="btn-grid">
-            <button onclick="sharedPrefs('set')">값저장</button>
+            <button onclick="sharedPrefs('set')">값 저장</button>
             <button onclick="sharedPrefs('get')">값 조회</button>
             <button onclick="sharedPrefs('remove')">값 삭제</button>
         </div>
     </div>
 
-    <!-- Security -->
+    <!-- 보안 -->
     <div class="section">
         <div class="section-title">보안</div>
         <div class="btn-grid">
             <button onclick="encrypt()">암호화</button>
             <button onclick="decrypt()">복호화</button>
-            <button onclick="biometric()">생체인증</button>
-        </div>
-    </div>
-
-    <!-- etc -->
-    <div class="section">
-        <div class="section-title">통신</div>
-        <div class="btn-grid">
-            <button onclick="sms()">메세지</button>
-            <button onclick="sendSMS()">SMS직접발송</button>
-            <button onclick="tel()">전화</button>
-            <button onclick="smstel()">문자/전화 선택</button>
+            <button onclick="biometricAvailable()">생체인증 가능 여부</button>
         </div>
     </div>
 
@@ -475,22 +355,6 @@
     /**
      * 푸시
      */
-    // 토픽목록 초기화
-    function initPushTopic() {
-      callBridge("initPushTopic", {
-        topics: [
-          'NEW_TEST_TOPIC1',
-          'NEW_TEST_TOPIC2',
-          'NEW_TEST_TOPIC3',
-          'NEW_TEST_TOPIC4'
-        ],
-        callback: "callbackInitPushTopic",
-      });
-    }
-    function callbackInitPushTopic(responseData) {
-      log(responseData, "success");
-    }
-
     // 알림상태
     function getPushStatus() {
       callBridge("getPushStatus", {
@@ -498,15 +362,14 @@
       });
     }
     // 알림켜기 & 알림끄기
-    function setPushStatus(topic, status) {
+    function setPushStatus(status) {
       callBridge("setPushStatus", {
-        topic: topic,
         status: status,
         callback: "callbackPushStatus",
       });
     }
     function callbackPushStatus(responseData) {
-      log(responseData, "success");
+      logResult(responseData);
     }
 
     // Push토큰값
@@ -516,68 +379,81 @@
       });
     }
     function callbackGetPushToken(responseData) {
-      log(responseData, "success");
+      logResult(responseData);
     }
 
-
-    // 네이티브 → 웹: 대기 중인 푸시 페이로드 전달
-    // 포그라운드/백그라운드/완전종료 상태를 가리지 않고, 아직 전달 못한 푸시가 있을 때마다
-    // 배치(array)로 호출됨. 큐 관리와 중복/누락 방지는 네이티브에서 처리하므로 웹은 그냥 받아서 쓰면 됨
-    function onNativePushMessage(pushDataArray) {
-      log(pushDataArray, "success");
+    // 앱이 켜져 있을 때 받은 푸시 (네이티브 → 웹)
+    function onFcmMessage(data) {
+      log(data, "success");
     }
 
     /**
      * 미디어
      */
-    // 카메라 및 갤러리 (base64)
+    // 카메라 및 갤러리 (base64) — type: camerax(앱 카메라), camera(기본 카메라), gallery
     function takePhoto(type) {
       callBridge("takePhoto", {
         type: type,
-        infoMsgs: ['정수기 점검 후 전체 외관을 촬영해주세요.\n(기계식은 전기분해 살균기 초록불 점등사진 촬영 필요)', '테스트 2 입니다.'],
         callback: "callbackTakePhoto",
       });
     }
     function callbackTakePhoto(responseData) {
-      log(responseData, "success");
-    }
-
-    // QR스캔
-    function scanQR() {
-      callBridge("scanQR", {
-        type : "qr", //qr or barcode
-        callback: "callbackScanQR"
-      });
-    }
-    function callbackScanQR(responseData) {
-      log(responseData, "success");
-    }
-
-    // QR로그인
-    function scanQRLogin() {
-      callBridge("scanQRLogin", {
-        callback: "callbackScanQRLogin"
-      });
-    }
-    function callbackScanQRLogin(responseData) {
-      log(responseData, "success");
-      //리턴된 바코드를 검증하고 오류메세지를 보여줘야 한다면 결과값을 네이티브로 호출한다.
-      if (responseData.result) {
-        callBridge("scanQRLogin", {
-          close : false,  // true면 바코드 스캔화면을 닫는다. 없거나 false이면 그대로 유지
-          verificationMsg : "QR코드의 유효기간이 만료되었습니다." // 해당 메세지를 보여준다.
-        });
+      const res = parseResult(responseData);
+      if (res.resultCode !== 0) {
+        log(res, "error");
+        return;
       }
+      const base64 = res.result.photo;
+      const img = document.getElementById("photoPreview");
+      img.onload = function () {
+        const info = `${img.naturalWidth} x ${img.naturalHeight}, base64 ${(base64.length / 1024 / 1024).toFixed(2)}MB`;
+        document.getElementById("photoInfo").textContent = info;
+        log(`${res.result.name} : ${info}`, "success");
+      };
+      img.style.display = "block";
+      img.src = "data:image/jpeg;base64," + base64;
     }
 
-    // QR/바코드 멀티스캔 (여러 코드를 한 번에 인식, 완료 시 배열로 반환)
-    function scanQRMulti() {
-      callBridge("scanQRMulti", {
-        callback: "callbackScanQRMulti"
+    // QR 스캔 (전체 화면). 기존 이름 scanQR도 동일하게 동작
+    function scanQRCode() {
+      callBridge("scanQRCode", {
+        callback: "callbackScanQRCode"
       });
     }
-    function callbackScanQRMulti(responseData) {
-      log(responseData, "success");
+    function callbackScanQRCode(responseData) {
+      logResult(responseData);
+    }
+
+    // 바코드 스캔 (위: 카메라, 아래: 웹 화면)
+    // 호출 1번에 결과 1건이 온다. 연속 스캔은 keepOpen: true로 열고 콜백에서 다시 호출한다.
+    let barcodeContinuous = false;
+    function scanBarcode(continuous) {
+      barcodeContinuous = continuous;
+      document.getElementById("consoleWrap").style.height = "40px";
+      window.scrollTo(0, 0);
+      requestBarcode();
+    }
+    function requestBarcode() {
+      callBridge("scanBarcode", {
+        keepOpen: barcodeContinuous,
+        callback: "callbackScanBarcode"
+      });
+    }
+    function callbackScanBarcode(responseData) {
+      const res = parseResult(responseData);
+      logResult(responseData);
+      if (res.resultCode !== 0) return; // X 버튼, 뒤로가기, 시간 초과 등으로 닫힘
+      const item = document.createElement("li");
+      item.textContent = res.result;
+      document.getElementById("scanList").prepend(item);
+      if (barcodeContinuous) requestBarcode();
+    }
+    function stopScanBarcode() {
+      barcodeContinuous = false;
+      callBridge("stopScanBarcode", { callback: "callbackStopScanBarcode" });
+    }
+    function callbackStopScanBarcode(responseData) {
+      logResult(responseData);
     }
 
     /**
@@ -590,7 +466,7 @@
       });
     }
     function callbackLocationEnable(responseData) {
-      log(responseData, "success");
+      logResult(responseData);
     }
 
     // 위치정보 획득
@@ -600,7 +476,7 @@
       });
     }
     function callbackLocationInfo(responseData) {
-      log(responseData, "success");
+      logResult(responseData);
     }
 
     /**
@@ -613,7 +489,7 @@
       });
     }
     function callbackVibration(responseData) {
-      log(responseData, "success");
+      logResult(responseData);
     }
 
     // 사운드 발생
@@ -623,31 +499,7 @@
       });
     }
     function callbackPlaySound(responseData) {
-      log(responseData, "success");
-    }
-
-    // 테마모드 설정
-    function setThemeMode(type) {
-      try {
-        localStorage.setItem('themeMode', type);
-      } catch (_) {}
-      var root = document.documentElement;
-      if (root) {
-        root.setAttribute('data-theme', type);
-        root.style.colorScheme = type === 'dark' ? 'dark' : type === 'light' ? 'light' : 'light dark';
-      }
-      var body = document.body;
-      if (body) {
-        body.setAttribute('data-theme', type);
-        body.style.colorScheme = type === 'dark' ? 'dark' : type === 'light' ? 'light' : 'light dark';
-      }
-      callBridge("setThemeMode", {
-        type: type,
-        callback: "callbackSetThemeMode"
-      });
-    }
-    function callbackSetThemeMode(responseData) {
-      log(responseData, "success");
+      logResult(responseData);
     }
 
     /**
@@ -660,7 +512,7 @@
       });
     }
     function callbackNetworkState(responseData) {
-      log(responseData, "success");
+      logResult(responseData);
     }
 
     // 디바이스 설정창 오픈
@@ -671,55 +523,7 @@
       });
     }
     function callbackOpenAppSettings(responseData) {
-      log(responseData, "success");
-    }
-
-    /**
-     * UI콘트롤
-     */
-    // javascript alert
-    function showAlert() {
-      alert("test");
-    }
-    // Toast 메시지 표시
-    function toast() {
-      callBridge("toast", {
-        message: 'test message',
-        callback: "callbackToast"
-      });
-    }
-    function callbackToast(responseData) {
-      log(responseData, "success");
-    }
-
-    // 다이얼로그 메시지 표시
-    function dialog() {
-      callBridge("alert", {
-        title : 'test title',
-        message: 'test message',
-        callback: "callbackDialog"
-      });
-    }
-    function callbackDialog(responseData) {
-      log(responseData, "success");
-    }
-
-    // 로딩바 보여주고 감추기
-    function showLoadingProgress() {
-      callBridge("loadingProgress", {
-        show: true,
-        canCancel: true,
-        callback: "callbackLoadingProgress",
-      });
-    }
-    function hideLoadingProgress() {
-      callBridge("loadingProgress", {
-        show: false,
-        callback: "callbackLoadingProgress",
-      });
-    }
-    function callbackLoadingProgress(responseData) {
-      log(responseData, "success");
+      logResult(responseData);
     }
 
     /**
@@ -733,75 +537,38 @@
         callback: "callbackCallBrowser",
       });
     }
-    // 인앱브라우저(POST)
-    function inAppPostBrowser() {
-      callBridge("openBrowser", {
-        url: "https://wkchae62.dothome.co.kr/framework/cuckoo/post_test.php",
-        type: "inApp",
-        postParam: "key1=value1&key2=value2&key3=value3",
-        callback: "callbackCallBrowser",
-      });
-    }
-    // 외부브라우저
-    function externalBrowser() {
-      callBridge("openBrowser", {
-        url: "https://google.com",
+    // 외부브라우저. 기존 이름 openBrowser도 동일하게 동작
+    function callBrowser() {
+      callBridge("callBrowser", {
+        url: "https://www.google.com",
         callback: "callbackCallBrowser",
       });
     }
     function callbackCallBrowser(responseData) {
-      log(responseData, "success");
+      logResult(responseData);
+    }
+
+    // PDF 뷰어 (전체 화면 팝업). 콜백은 PDF가 열리면 호출된다
+    function openPdf() {
+      callBridge("openPdf", {
+        url: "https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf",
+        title: "PDF 테스트", // 생략 가능
+        callback: "callbackOpenPdf"
+      });
+    }
+    function callbackOpenPdf(responseData) {
+      logResult(responseData);
     }
 
     // 내부 팝업
     function popupUrl() {
       callBridge("openPopup", {
-        url: "http://wkchae62.dothome.co.kr/framework/cuckoo/test.html",
+        url: "https://www.google.com",
         callback: "callbackOpenPopup",
       });
     }
     function callbackOpenPopup(responseData) {
-      log(responseData, "success");
-    }
-
-    /**
-     * 리포트 뷰어 (OZ Report Viewer / FORCS)
-     * 스펙: 모바일-OZ뷰어-네이티브-연동.md (계약서 입력: 작업관리 > 작업처리 > 멤버십)
-     */
-    var OZ_SERVLET_URL = {
-      prod: "https://mreport.cuckoo.co.kr/oz70/server",
-      dev: "http://mrdev1.cuckoorental.co.kr/oz70/server",
-    };
-    // FILE_NAME(ozr 파일명)은 스펙 문서 기준 확정 대기 중 — 임시로 기존 rental_new_contract 사용.
-    var OZ_FILE_NAME = "rental_new_contract";
-    function ozReport(env) {
-      callBridge("ozReport", {
-        ozParams: {
-          "connection.servlet": OZ_SERVLET_URL[env] || OZ_SERVLET_URL.dev,
-          "connection.reportname": "/" + OZ_FILE_NAME + ".ozr",
-          "odi.odinames": "normal_contract",
-          "odi.normal_contract.pcount": "2",
-          "odi.normal_contract.args1": "SEQ=13198467",
-          "odi.normal_contract.args2": "GID=27204",
-          "viewer.usemenubar": "false",
-          "viewer.usetoolbar": "false",
-          "eform.show_prev_next_input": "true",
-          "eform.signpad_type": "dialog",
-        },
-        exportFormat: "pdf",
-        previewAfterSign: true,
-        callback: "callbackOzReport",
-      });
-    }
-    function callbackOzReport(responseData) {
-      const success = responseData && responseData.resultCode === 0;
-      const result = responseData && responseData.result;
-      log(success ? {
-        resultCode: responseData.resultCode,
-        name: result && result.name,
-        pdfBase64Length: result && result.pdf ? result.pdf.length : 0,
-        pdfBase64Preview: result && result.pdf ? result.pdf.slice(0, 100) : "",
-      } : responseData, success ? "success" : "error");
+      logResult(responseData);
     }
 
     /**
@@ -814,19 +581,19 @@
       });
     }
     function callbackDeviceInfo(responseData) {
-      log(responseData, "success");
+      logResult(responseData);
     }
 
     // 파일 다운로드
     function fileDownload() {
       callBridge("fileDownload", {
-        url: 'https://wkchae62.dothome.co.kr/clover.txt',
+        url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
         runApp: true, // true면 앱 다운로드후 바로 실행
         callback: "callbackFileDownload",
       });
     }
     function callbackFileDownload(responseData) {
-      log(responseData, "success");
+      logResult(responseData);
     }
 
     // 외부 앱 호출
@@ -838,7 +605,7 @@
       });
     }
     function callbackLaunchApp(responseData) {
-      log(responseData, "success");
+      logResult(responseData);
     }
 
     // 앱종료
@@ -848,125 +615,7 @@
       });
     }
     function callbackFinishApp(responseData) {
-      log(responseData, "success");
-    }
-
-    // 카드 결제 (PayAt)
-    function paymentCard() {
-      callBridge("payment", {
-        type: 'card',              // 결제 유형: card(카드결제), cash(현금결제), cancel(취소), login(로그인)
-        client_id: 'aegisep',      // PayAt 클라이언트 아이디
-        client_secret: '7adb3bdb22db89f220549925e27e53853c5f20dc8976a06d4513016718b9da96', // PayAt 클라이언트 시크릿
-        store_screen_name: '111111', // PayAt 가맹점 아이디
-        employee_screen_name: '111111', // 직원/계좌 식별 코드
-        amount: '90',             // 결제 금액 (원)
-        tax: '10',                 // 세금 (원)
-        fee: '0',                  // 수수료 (원)
-        comment: '카드',        // 상품명/결제 메모
-        additional_data: '배송 노트=경비실에 맡겨주세요', // 추가 데이터
-        customer_name: '김후퍼',    // 고객 이름
-        customer_email: 'help@whoopersoft.com', // 고객 이메일
-        customer_phone: '0248864885', // 고객 일반전화
-        customer_mobile: '01088880917', // 고객 휴대전화
-        receipt_unissued: false, // false=영수증 발행, true=미발행
-        callback: 'callbackPayment'
-      });
-    }
-
-    // 현금 결제 (PayAt)
-    function paymentCash() {
-      callBridge("payment", {
-        type: 'cash',              // 결제 유형: card(카드결제), cash(현금결제), cancel(취소), login(로그인)
-        client_id: 'aegisep',      // PayAt 클라이언트 아이디
-        client_secret: '7adb3bdb22db89f220549925e27e53853c5f20dc8976a06d4513016718b9da96', // PayAt 클라이언트 시크릿
-        store_screen_name: '111111', // PayAt 가맹점 아이디
-        employee_screen_name: '111111', // 직원/계좌 식별 코드
-        amount: '90',             // 결제 금액 (원)
-        tax: '10',                 // 세금 (원)
-        fee: '0',                  // 수수료 (원)
-        comment: '현금',        // 상품명/결제 메모
-        additional_data: '배송 노트=경비실에 맡겨주세요', // 추가 데이터
-        customer_name: '김후퍼',    // 고객 이름
-        customer_email: 'help@whoopersoft.com', // 고객 이메일
-        customer_phone: '0248864885', // 고객 일반전화
-        customer_mobile: '01088880917', // 고객 휴대전화
-        receipt_unissued: false, // 현금결제는 항상 영수증 발행됨
-        callback: 'callbackPayment'
-      });
-    }
-
-    // 카드 결제 취소 (PayAt)
-    function paymentCardCancel() {
-      callBridge("payment", {
-        type: 'cancel',            // 결제 유형: card(카드결제), cash(현금결제), cancel(취소), login(로그인)
-        client_id: 'aegisep',      // PayAt 클라이언트 아이디
-        client_secret: '7adb3bdb22db89f220549925e27e53853c5f20dc8976a06d4513016718b9da96', // PayAt 클라이언트 시크릿
-        store_screen_name: '111111', // PayAt 가맹점 아이디
-        employee_screen_name: '111111', // 직원/계좌 식별 코드
-        cancel_type: 'card',       // 취소 유형: card, cash, receipt
-        amount: '90',             // 원거래 결제 금액
-        tax: '10',                 // 원거래 부가세
-        fee: '0',                  // 원거래 봉사료
-        approval_no: '44783832',   // 원거래 승인번호
-        isdirect: false,          // false=가맹점 통해 취소, true=바로 취소
-        receipt_unissued: false,  // 취소 영수증 발행 여부
-        callback: 'callbackPayment'
-      });
-    }
-
-    // 현금 결제 취소 (PayAt)
-    function paymentCashCancel() {
-      callBridge("payment", {
-        type: 'cancel',            // 결제 유형: card(카드결제), cash(현금결제), cancel(취소), login(로그인)
-        client_id: 'aegisep',      // PayAt 클라이언트 아이디
-        client_secret: '7adb3bdb22db89f220549925e27e53853c5f20dc8976a06d4513016718b9da96', // PayAt 클라이언트 시크릿
-        store_screen_name: '111111', // PayAt 가맹점 아이디
-        employee_screen_name: '111111', // 직원/계좌 식별 코드
-        cancel_type: 'cash',       // 취소 유형: card, cash, receipt
-        amount: '90',             // 원거래 결제 금액
-        tax: '10',                 // 원거래 부가세
-        fee: '0',                  // 원거래 봉사료
-        approval_no: '21523426',  // 원거래 승인번호
-        isdirect: false,          // false=가맹점 통해 취소, true=바로 취소
-        receipt_unissued: false,  // 취소 영수증 발행 여부
-        callback: 'callbackPayment'
-      });
-    }
-
-    // 영수증 취소 (PayAt)
-    function paymentReceiptCancel() {
-      callBridge("payment", {
-        type: 'cancel',            // 결제 유형: card(카드결제), cash(현금결제), cancel(취소), login(로그인)
-        client_id: 'aegisep',      // PayAt 클라이언트 아이디
-        client_secret: '7adb3bdb22db89f220549925e27e53853c5f20dc8976a06d4513016718b9da96', // PayAt 클라이언트 시크릿
-        store_screen_name: '111111', // PayAt 가맹점 아이디
-        employee_screen_name: '111111', // 직원/계좌 식별 코드
-        cancel_type: 'receipt',    // 취소 유형: card, cash, receipt
-        amount: '912',             // 원거래 결제 금액
-        tax: '92',                 // 원거래 부가세
-        fee: '0',                  // 원거래 봉사료
-        approval_no: '64803',     // 원거래 승인번호
-        isdirect: false,          // false=가맹점 통해 취소, true=바로 취소
-        receipt_unissued: false,  // 취소 영수증 발행 여부
-        callback: 'callbackPayment'
-      });
-    }
-
-    // PayAt 로그인
-    function paymentLogin() {
-      callBridge("payment", {
-        type: 'login',             // 결제 유형: card(카드결제), cash(현금결제), cancel(취소), login(로그인)
-        client_id: 'aegisep',      // PayAt 클라이언트 아이디
-        client_secret: '7adb3bdb22db89f220549925e27e53853c5f20dc8976a06d4513016718b9da96', // PayAt 클라이언트 시크릿
-        store_screen_name: '111111', // PayAt 가맹점 아이디
-        employee_screen_name: '111111', // 직원/계좌 식별 코드
-        callback: 'callbackPayment'
-      });
-    }
-
-    // PayAt 결제 결과 콜백
-    function callbackPayment(responseData) {
-      log(responseData, "success");
+      logResult(responseData);
     }
 
     /**
@@ -996,7 +645,7 @@
       }
     }
     function callbackSharedPreferences(responseData) {
-      log(responseData, "success");
+      logResult(responseData);
     }
 
     /**
@@ -1010,7 +659,7 @@
       });
     }
     function callbackEncrypt(responseData) {
-      log(responseData, "success");
+      logResult(responseData);
     }
 
     // 복호화
@@ -1021,65 +670,31 @@
       });
     }
     function callbackDecrypt(responseData) {
-      log(responseData, "success");
+      logResult(responseData);
     }
 
-    // 생체인증
-    function biometric() {
-      callBridge("biometric", {
-        title:"생체인증을 해주세요",
-        callback: "callbackBiometric"
+    // 생체인증 가능 여부
+    function biometricAvailable() {
+      callBridge("biometricAvailable", {
+        callback: "callbackBiometricAvailable"
       });
     }
-    function callbackBiometric(responseData) {
-      log(responseData, "success");
+    function callbackBiometricAvailable(responseData) {
+      logResult(responseData);
     }
 
-    // 문자전송
-    function sms() {
-      callBridge("sms", {
-        number:'01031259348',
-        message:'안녕하세요',
-        callback: "callbackSMS"
-      });
-    }
-    function callbackSMS(responseData) {
-      log(responseData, "success");
-    }
+    // 전화 테스트용 번호
+    const TEST_PHONE_NUMBER = '01031259348';
 
-    // SMS 직접 발송
-    function sendSMS() {
-      callBridge("sendSMS", {
-        number: '01031259348',
-        message: '안녕하세요. 테스트 메시지입니다.',
-        callback: "callbackSendSMS"
+    // 키패드 없이 바로 전화 연결 (실제로 전화가 걸림)
+    function callTelephone() {
+      callBridge("callTelephone", {
+        number: TEST_PHONE_NUMBER,
+        callback: "callbackCallTelephone"
       });
     }
-    function callbackSendSMS(responseData) {
-      log(responseData, "success");
-    }
-
-    // 전화걸기
-    function tel() {
-      callBridge("tel", {
-        number:'01031259348',
-        callback: "callbackTEL"
-      });
-    }
-    function callbackTEL(responseData) {
-      log(responseData, "success");
-    }
-
-    // 문자/전화 선택 팝업
-    function smstel() {
-      callBridge("smstel", {
-        number:'01031259348',
-        message:'안녕하세요',
-        callback: "callbackSMSTEL"
-      });
-    }
-    function callbackSMSTEL(responseData) {
-      log(responseData, responseData.resultCode === 0 ? "success" : "error");
+    function callbackCallTelephone(responseData) {
+      logResult(responseData);
     }
 
     // 안드로이드에서 백버튼 눌렀을때 호출됨
@@ -1092,6 +707,10 @@
         });
     }
 
+    function callbackToast(responseData) {
+      logResult(responseData);
+    }
+
     /**
      * 스플래시 화면
      */
@@ -1102,7 +721,7 @@
       }, 1000); // 약간의 딜레이로 안정적 호출
     });
     function callbackStopSplash(responseData) {
-      log(responseData, "success");
+      logResult(responseData);
     }
 
     // --- Bridge Core ---
@@ -1134,23 +753,35 @@
       }
     }
 
+    // 네이티브는 결과를 {resultCode, result} 형태의 JSON 문자열로 전달한다
+    function parseResult(responseData) {
+      if (typeof responseData !== "string") return responseData || {};
+      try {
+        return JSON.parse(responseData);
+      } catch (e) {
+        return { resultCode: -1, result: responseData };
+      }
+    }
+
+    function logResult(responseData) {
+      const res = parseResult(responseData);
+      log(res, res.resultCode === 0 ? "success" : "error");
+    }
+
     // --- Logger for Debug---
     function log(msg, type = "info") {
       const el = document.getElementById("consoleBody");
-      const time = new Date().toLocaleTimeString();
+      const content = typeof msg === "object" ? JSON.stringify(msg, null, 2) : String(msg);
+
       const item = document.createElement("div");
       item.className = "log-item";
-
-      let content = msg;
-      if (typeof msg === "object") {
-        try {
-          content = JSON.stringify(msg, null, 2);
-        } catch (e) {
-          content = String(msg);
-        }
-      }
-
-      item.innerHTML = `<span class="log-time">[${time}]</span><span class="log-type-${type}">[${type.toUpperCase()}]</span> ${content}`;
+      const time = document.createElement("span");
+      time.className = "log-time";
+      time.textContent = `[${new Date().toLocaleTimeString()}]`;
+      const label = document.createElement("span");
+      label.className = `log-type-${type}`;
+      label.textContent = `[${type.toUpperCase()}]`;
+      item.append(time, label, " " + content);
       el.appendChild(item);
       el.scrollTop = el.scrollHeight;
       console.log(content);
@@ -1166,238 +797,6 @@
       else el.style.height = "40px";
     }
 
-    function bindFileNameLabel(params) {
-      const input = document.getElementById(params.inputId);
-      const label = document.getElementById(params.labelId);
-      if (!input || !label) {
-        return;
-      }
-      input.addEventListener("change", function () {
-        const file = input.files && input.files.length > 0 ? input.files[0] : null;
-        label.textContent = file ? file.name : "선택 없음";
-      });
-    }
-
-    // --- 브릿지 폴리필 진단 ---
-    // 구형폰의 jsToNative 주입 지연(onPageFinished 이후)을 모의해 프론트 폴리필 경로를 검증한다.
-    var bridgeDiagnosticBusy = false; // 두 액션 버튼 공유 busy 플래그
-    var bridgeDiagnosticSeq = 0;
-
-    // 프론트 폴리필과 동일한 채널 감지 (postMessage 수신자 바인딩 유지)
-    function bridgeDiagnosticChannel() {
-      if (window.HybridBridge && typeof window.HybridBridge.postMessage === "function") {
-        return "HybridBridge";
-      }
-      var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.HybridBridge;
-      if (h && typeof h.postMessage === "function") {
-        return "webkit.messageHandlers.HybridBridge";
-      }
-      return null;
-    }
-
-    // 프론트 폴리필과 동일한 래퍼: {functionName, param} JSON 전송
-    function bridgeDiagnosticMakeWrapper() {
-      return function (functionName, param) {
-        try {
-          var payload = JSON.stringify({ functionName: functionName, param: param || {} });
-          if (window.HybridBridge && typeof window.HybridBridge.postMessage === "function") {
-            window.HybridBridge.postMessage(payload);
-          } else {
-            var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.HybridBridge;
-            if (h && typeof h.postMessage === "function") {
-              h.postMessage(payload);
-            }
-          }
-        } catch (e) {}
-      };
-    }
-
-    function bridgeDiagnosticSetButtons(disabled) {
-      var a = document.getElementById("bridgeDiagBtnMissing");
-      var b = document.getElementById("bridgeDiagBtnBio");
-      if (a) a.disabled = disabled;
-      if (b) b.disabled = disabled;
-    }
-
-    // 상태 확인: typeof만 출력, uniqueId 등 식별값 출력 안 함
-    function bridgeDiagnosticStatus() {
-      var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.HybridBridge;
-      log({
-        jsToNative: typeof window.jsToNative,
-        HybridBridge_postMessage: !!(window.HybridBridge && typeof window.HybridBridge.postMessage === "function"),
-        webkit_handler_postMessage: !!(h && typeof h.postMessage === "function"),
-        channel: bridgeDiagnosticChannel() || "없음",
-      }, "info");
-    }
-
-    // 현재 jsToNative가 undefined이거나 테스트가 만든 래퍼일 때만 원본 복구
-    // (테스트 중 네이티브가 재주입한 함수는 덮어쓰지 않음)
-    function bridgeDiagnosticRestore(original, wrapper) {
-      if (window.jsToNative === undefined || window.jsToNative === wrapper) {
-        window.jsToNative = original;
-      }
-    }
-
-    function bridgeDiagnosticUniqueCallback(prefix) {
-      return prefix + Date.now() + "_" + (++bridgeDiagnosticSeq);
-    }
-
-    // 4초 누락 → 복구 테스트: jsToNative를 임시 제거해 4초 부재를 모의한 뒤
-    // 폴리필 래퍼로 deviceInfo를 보내 응답(resultCode===0)이 오면 PASS
-    function bridgeDiagnosticMissingThenRecover() {
-      if (bridgeDiagnosticBusy) {
-        log("진단 테스트 진행 중 — 완료 후 다시 시도", "info");
-        return Promise.resolve();
-      }
-      if (!bridgeDiagnosticChannel()) {
-        log("FAIL: 채널 없음 — 앱 내부 WebView가 아니면 검증 불가", "error");
-        return Promise.resolve();
-      }
-      bridgeDiagnosticBusy = true;
-      bridgeDiagnosticSetButtons(true);
-      var original = window.jsToNative;
-      var wrapper = null;
-      var pollTimer = null;
-      var waitTimer = null;
-      var cbName = bridgeDiagnosticUniqueCallback("callbackBridgeDiagDeviceInfo");
-      var finished = false;
-
-      return new Promise(function (resolve) {
-        function finish() {
-          if (finished) return;
-          finished = true;
-          if (pollTimer) clearTimeout(pollTimer);
-          if (waitTimer) clearTimeout(waitTimer);
-          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
-          bridgeDiagnosticRestore(original, wrapper);
-          resolve();
-        }
-
-        window[cbName] = function (responseData) {
-          var r = responseData || {};
-          if (r.resultCode === 0) {
-            var res = r.result || {};
-            // uniqueId 등 식별값 제외, os/model/appVer 부분집합만 출력
-            log({ resultCode: r.resultCode, os: res.os, model: res.model, appVer: res.appVer }, "success");
-            log("PASS: 폴리필 래퍼로 deviceInfo 응답 수신", "success");
-          } else {
-            // 기기 식별값이 포함될 수 있어 원본 payload는 출력하지 않음
-            log("FAIL: deviceInfo 응답 resultCode=" + r.resultCode, "error");
-          }
-          finish();
-        };
-
-        log("테스트 시작: jsToNative 임시 제거 후 4초 부재 모의 (채널: " + bridgeDiagnosticChannel() + ")", "info");
-        window.jsToNative = undefined;
-        var deadline = Date.now() + 4000;
-
-        function poll() {
-          var cur = window.jsToNative;
-          if (typeof cur === "function" && cur !== wrapper) {
-            // 대기 중 네이티브가 재주입 → 재주입 함수 보존, PASS 아님
-            log("INCONCLUSIVE: 네이티브 재주입 감지, 다시 시도", "error");
-            finish();
-            return;
-          }
-          if (Date.now() >= deadline) {
-            if (!bridgeDiagnosticChannel()) {
-              log("FAIL: 채널 소실 — 폴리필 생성 불가", "error");
-              finish();
-              return;
-            }
-            wrapper = bridgeDiagnosticMakeWrapper();
-            window.jsToNative = wrapper;
-            try { window.hybridBridgeReady = true; } catch (e) {}
-            log("4초 경과: 폴리필 래퍼 생성, deviceInfo 전송", "info");
-            // 동기 응답 채널 대비: 전송 전에 타임아웃 타이머를 먼저 예약
-            waitTimer = setTimeout(function () {
-              log("FAIL: deviceInfo 응답 타임아웃(10초)", "error");
-              finish();
-            }, 10000);
-            try {
-              window.jsToNative("deviceInfo", { callback: cbName });
-            } catch (e) {
-              log("FAIL: 전송 오류 " + e.message, "error");
-              finish();
-              return;
-            }
-            return;
-          }
-          pollTimer = setTimeout(poll, 50);
-        }
-        poll();
-      }).finally(function () {
-        bridgeDiagnosticBusy = false;
-        bridgeDiagnosticSetButtons(false);
-      });
-    }
-
-    // 폴리필 생체인증: 버튼 클릭(명시적 사용자 제스처) 시에만 호출.
-    // 임시 폴리필 래퍼로 biometric을 보내 응답이 오는지 확인 (최대 60초 대기).
-    // resultCode!==0(취소/오류)도 전송 경로는 정상이므로 응답 수신으로만 보고한다.
-    function bridgeDiagnosticBiometric() {
-      if (bridgeDiagnosticBusy) {
-        log("진단 테스트 진행 중 — 완료 후 다시 시도", "info");
-        return Promise.resolve();
-      }
-      if (!bridgeDiagnosticChannel()) {
-        log("FAIL: 채널 없음 — 앱 내부 WebView가 아니면 검증 불가", "error");
-        return Promise.resolve();
-      }
-      bridgeDiagnosticBusy = true;
-      bridgeDiagnosticSetButtons(true);
-      var original = window.jsToNative;
-      var wrapper = bridgeDiagnosticMakeWrapper();
-      var waitTimer = null;
-      var cbName = bridgeDiagnosticUniqueCallback("callbackBridgeDiagBiometric");
-      var finished = false;
-
-      return new Promise(function (resolve) {
-        function finish() {
-          if (finished) return;
-          finished = true;
-          if (waitTimer) clearTimeout(waitTimer);
-          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
-          bridgeDiagnosticRestore(original, wrapper);
-          resolve();
-        }
-
-        window[cbName] = function (responseData) {
-          var r = responseData || {};
-          if (r.resultCode === 0) {
-            log({ resultCode: r.resultCode }, "success");
-            log("PASS: 폴리필 래퍼로 biometric 응답 수신(resultCode=0)", "success");
-          } else {
-            // 취소/오류도 응답 수신 자체는 전송 경로 정상을 의미
-            log(responseData, "info");
-            log("응답 수신(resultCode=" + r.resultCode + ") — 전송 경로 정상, 인증 실패/취소", "info");
-          }
-          finish();
-        };
-
-        log("테스트 시작: jsToNative 임시 제거 후 폴리필 래퍼로 biometric 호출", "info");
-        window.jsToNative = undefined;
-        window.jsToNative = wrapper;
-        try { window.hybridBridgeReady = true; } catch (e) {}
-        // 동기 응답 채널 대비: 전송 전에 타임아웃 타이머를 먼저 예약
-        waitTimer = setTimeout(function () {
-          log("FAIL: biometric 응답 타임아웃(60초)", "error");
-          finish();
-        }, 60000);
-        try {
-          window.jsToNative("biometric", { title: "생체인증을 해주세요", callback: cbName });
-        } catch (e) {
-          log("FAIL: 전송 오류 " + e.message, "error");
-          finish();
-          return;
-        }
-      }).finally(function () {
-        bridgeDiagnosticBusy = false;
-        bridgeDiagnosticSetButtons(false);
-      });
-    }
-
-    bindFileNameLabel({ inputId: "fileInputAny", labelId: "fileNameAny" });
 </script>
 </body>
 </html>
