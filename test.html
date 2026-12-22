@@ -247,7 +247,7 @@
     <div class="section">
         <div class="section-title">전화</div>
         <div class="btn-grid">
-            <button onclick="callTelephone()">바로 전화</button>
+            <button onclick="callTelephone()">전화</button>
         </div>
     </div>
 
@@ -686,7 +686,7 @@
     // 전화 테스트용 번호
     const TEST_PHONE_NUMBER = '01031259348';
 
-    // 키패드 없이 바로 전화 연결 (실제로 전화가 걸림)
+    // 번호가 입력된 전화 앱 열기 (통화는 사용자가 직접 누름)
     function callTelephone() {
       callBridge("callTelephone", {
         number: TEST_PHONE_NUMBER,
