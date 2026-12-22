@@ -137,6 +137,11 @@
         }
 
         .hint { font-size: 0.8rem; color: var(--text-sub); margin: 4px 0; line-height: 1.5; }
+        /* 바코드 스캔 창 아래 페이지: 스캔 목록만 표시 */
+        .scan-page { display: none; }
+        .scan-window .scan-page { display: block; }
+        .scan-window header,
+        .scan-window .container > .section:not(.scan-page) { display: none; }
         .scan-list { list-style: none; font-size: 0.9rem; word-break: break-all; }
         .scan-list li { padding: 6px 0; border-bottom: 1px solid var(--border-color); }
         .photo-preview { display: none; max-width: 100%; max-height: 240px; border-radius: 8px; }
@@ -211,9 +216,18 @@
         <div class="section-title">스캔</div>
         <div class="btn-grid">
             <button onclick="scanQRCode()">QR 스캔</button>
+            <button onclick="stopScanQRCode()">QR 닫기</button>
             <button onclick="scanBarcode(false)">바코드 1건</button>
             <button onclick="scanBarcode(true)">바코드 연속</button>
             <button onclick="stopScanBarcode()">바코드 닫기</button>
+        </div>
+    </div>
+
+    <!-- 바코드 스캔 창 아래 페이지 -->
+    <div class="section scan-page">
+        <div class="section-title">스캔한 바코드</div>
+        <div class="btn-grid">
+            <button onclick="stopScanBarcode()">스캔 창 닫기</button>
         </div>
         <ul class="scan-list" id="scanList"></ul>
     </div>
@@ -227,14 +241,6 @@
         </div>
         <p class="hint" id="photoInfo"></p>
         <img class="photo-preview" id="photoPreview" alt=""/>
-    </div>
-
-    <!-- PDF -->
-    <div class="section">
-        <div class="section-title">PDF</div>
-        <div class="btn-grid">
-            <button onclick="openPdf()">PDF 뷰어</button>
-        </div>
     </div>
 
     <!-- 전화 -->
@@ -423,33 +429,39 @@
     function callbackScanQRCode(responseData) {
       logResult(responseData);
     }
-
-    // 바코드 스캔 (위: 카메라, 아래: 웹 화면)
-    // 호출 1번에 결과 1건이 온다. 연속 스캔은 keepOpen: true로 열고 콜백에서 다시 호출한다.
-    let barcodeContinuous = false;
-    function scanBarcode(continuous) {
-      barcodeContinuous = continuous;
-      document.getElementById("consoleWrap").style.height = "40px";
-      window.scrollTo(0, 0);
-      requestBarcode();
+    function stopScanQRCode() {
+      callBridge("stopScanQRCode", { callback: "callbackStopScanQRCode" });
     }
-    function requestBarcode() {
+    function callbackStopScanQRCode(responseData) {
+      logResult(responseData);
+    }
+
+    // 바코드 스캔 — 새 창이 열린다 (위: 카메라, 아래: url 페이지)
+    // 콜백은 창이 열렸는지만 알려주고, 스캔 값은 아래 페이지의 onBarcodeScanned로 온다.
+    // 이 테스트는 같은 파일을 ?scan=once|multi 로 열어 아래 페이지로 사용한다.
+    function scanBarcode(continuous) {
       callBridge("scanBarcode", {
-        keepOpen: barcodeContinuous,
+        url: location.origin + location.pathname + "?scan=" + (continuous ? "multi" : "once"),
         callback: "callbackScanBarcode"
       });
     }
     function callbackScanBarcode(responseData) {
-      const res = parseResult(responseData);
       logResult(responseData);
-      if (res.resultCode !== 0) return; // X 버튼, 뒤로가기, 시간 초과 등으로 닫힘
-      const item = document.createElement("li");
-      item.textContent = res.result;
-      document.getElementById("scanList").prepend(item);
-      if (barcodeContinuous) requestBarcode();
+    }
+
+    // 스캔 창 아래 페이지에서 받는 함수 (네이티브 → 웹, 스캔할 때마다 호출)
+    const scanMode = new URLSearchParams(location.search).get("scan");
+    if (scanMode) {
+      document.body.classList.add("scan-window");
+      window.onBarcodeScanned = function (data) {
+        const item = document.createElement("li");
+        item.textContent = data.code;
+        document.getElementById("scanList").prepend(item);
+        log(data, "success");
+        if (scanMode === "once") stopScanBarcode(); // 1건만 받고 창 닫기
+      };
     }
     function stopScanBarcode() {
-      barcodeContinuous = false;
       callBridge("stopScanBarcode", { callback: "callbackStopScanBarcode" });
     }
     function callbackStopScanBarcode(responseData) {
@@ -545,18 +557,6 @@
       });
     }
     function callbackCallBrowser(responseData) {
-      logResult(responseData);
-    }
-
-    // PDF 뷰어 (전체 화면 팝업). 콜백은 PDF가 열리면 호출된다
-    function openPdf() {
-      callBridge("openPdf", {
-        url: "https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf",
-        title: "PDF 테스트", // 생략 가능
-        callback: "callbackOpenPdf"
-      });
-    }
-    function callbackOpenPdf(responseData) {
       logResult(responseData);
     }
 
