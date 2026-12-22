@@ -258,6 +258,7 @@
             <button onclick="callBrowser()">외부 브라우저</button>
             <button onclick="inAppBrowser()">인앱 브라우저</button>
             <button onclick="popupUrl()">내부 팝업</button>
+            <button onclick="openPdf()">PDF 뷰어</button>
         </div>
     </div>
 
@@ -306,7 +307,6 @@
         <div class="section-title">앱 관리</div>
         <div class="btn-grid">
             <button onclick="launchApp()">외부 앱 실행</button>
-            <button onclick="fileDownload()">파일 다운로드</button>
             <button onclick="finishApp()">앱 종료</button>
         </div>
     </div>
@@ -327,7 +327,6 @@
         <div class="btn-grid">
             <button onclick="encrypt()">암호화</button>
             <button onclick="decrypt()">복호화</button>
-            <button onclick="biometricAvailable()">생체인증 가능 여부</button>
         </div>
     </div>
 
@@ -361,7 +360,7 @@
     /**
      * 푸시
      */
-    // 알림상태
+    // 알림상태 — permissionGranted: 휴대폰 알림 권한, pushEnabled: 앱에서 푸시를 켜뒀는지
     function getPushStatus() {
       callBridge("getPushStatus", {
         callback: "callbackPushStatus",
@@ -584,18 +583,6 @@
       logResult(responseData);
     }
 
-    // 파일 다운로드
-    function fileDownload() {
-      callBridge("fileDownload", {
-        url: 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf',
-        runApp: true, // true면 앱 다운로드후 바로 실행
-        callback: "callbackFileDownload",
-      });
-    }
-    function callbackFileDownload(responseData) {
-      logResult(responseData);
-    }
-
     // 외부 앱 호출
     function launchApp() {
       callBridge("launchApp", {
@@ -673,13 +660,15 @@
       logResult(responseData);
     }
 
-    // 생체인증 가능 여부
-    function biometricAvailable() {
-      callBridge("biometricAvailable", {
-        callback: "callbackBiometricAvailable"
+    // PDF 뷰어 (꽉 찬 창). title은 생략 가능하며, 콜백은 PDF가 열렸을 때 온다
+    function openPdf() {
+      callBridge("openPdf", {
+        url: "https://wkchae.github.io/installia/mstx.pdf",
+        title: "PDF 테스트",
+        callback: "callbackOpenPdf"
       });
     }
-    function callbackBiometricAvailable(responseData) {
+    function callbackOpenPdf(responseData) {
       logResult(responseData);
     }
 
