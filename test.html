@@ -287,6 +287,18 @@
         </div>
     </div>
 
+    <!-- 내부 DB -->
+    <div class="section">
+        <div class="section-title">내부 DB</div>
+        <div class="btn-grid">
+            <button onclick="dbRun('CREATE TABLE IF NOT EXISTS memo (id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT)')">테이블 생성</button>
+            <button onclick="dbRun('INSERT INTO memo (text) VALUES (?)', [new Date().toLocaleTimeString()])">추가</button>
+            <button onclick="dbRun('SELECT * FROM memo ORDER BY id DESC')">조회</button>
+            <button onclick="dbRun('UPDATE memo SET text = ? WHERE id = (SELECT MAX(id) FROM memo)', ['수정됨'])">최근 건 수정</button>
+            <button onclick="dbRun('DELETE FROM memo')">전체 삭제</button>
+        </div>
+    </div>
+
     <!-- 위치 -->
     <div class="section">
         <div class="section-title">위치</div>
@@ -397,6 +409,14 @@
       });
     }
     function callbackNotificationCount(responseData) {
+      logResult(responseData);
+    }
+
+    // 내부 DB — SQL 한 문장 실행
+    function dbRun(sql, args = []) {
+      callBridge("executeSql", { sql: sql, args: args, callback: "callbackExecuteSql" });
+    }
+    function callbackExecuteSql(responseData) {
       logResult(responseData);
     }
 
