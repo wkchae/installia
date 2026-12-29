@@ -281,6 +281,9 @@
             <button onclick="getPushToken()">FCM 토큰</button>
             <button onclick="setPushStatus(true)">푸시 켜기</button>
             <button onclick="setPushStatus(false)">푸시 끄기</button>
+            <button onclick="showTestPush()">테스트 알림</button>
+            <button onclick="getNotificationCount()">안 읽은 푸시 수</button>
+            <button onclick="resetNotificationCount()">푸시 카운트 리셋</button>
         </div>
     </div>
 
@@ -374,6 +377,26 @@
       });
     }
     function callbackPushStatus(responseData) {
+      logResult(responseData);
+    }
+
+    // 안 읽은 푸시 수 — 알림창에 남아 있는 개수
+    function getNotificationCount() {
+      callBridge("getNotificationCount", { callback: "callbackNotificationCount" });
+    }
+    // 알림창과 뱃지를 모두 비움
+    function resetNotificationCount() {
+      callBridge("clearNotifications", { callback: "callbackNotificationCount" });
+    }
+    // 개수 확인용 로컬 알림
+    function showTestPush() {
+      callBridge("showNotification", {
+        title: "테스트 알림",
+        message: new Date().toLocaleTimeString(),
+        callback: "callbackNotificationCount",
+      });
+    }
+    function callbackNotificationCount(responseData) {
       logResult(responseData);
     }
 
