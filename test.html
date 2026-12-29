@@ -569,6 +569,12 @@
       logResult(responseData);
     }
 
+    // 네트워크 상태가 바뀌거나 앱을 내렸다가 올렸을 때 (네이티브 → 웹)
+    // data는 객체: { isConnected: true, type: "wifi" }
+    function onNetworkStateChanged(data) {
+      log(data, data.isConnected ? "success" : "error");
+    }
+
     // 디바이스 설정창 오픈
     function openAppSettings(type) {
       callBridge("openAppSettings", {
