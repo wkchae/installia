@@ -243,11 +243,12 @@
         <img class="photo-preview" id="photoPreview" alt=""/>
     </div>
 
-    <!-- 전화 -->
+    <!-- 전화/문자 -->
     <div class="section">
-        <div class="section-title">전화</div>
+        <div class="section-title">전화/문자</div>
         <div class="btn-grid">
             <button onclick="callTelephone()">전화</button>
+            <button onclick="sms()">문자</button>
         </div>
     </div>
 
@@ -570,7 +571,7 @@
       logResult(responseData);
     }
 
-    // 네트워크 상태가 바뀌거나 앱을 내렸다가 올렸을 때 (네이티브 → 웹)
+    // 앱 첫 로딩 완료, 네트워크 상태 변경, 앱을 내렸다가 올렸을 때 (네이티브 → 웹)
     // networkState 콜백과 같은 형식: { resultCode: 0, result: { isConnected: true, type: "wifi" } }
     function onNetworkStateChanged(responseData) {
       logResult(responseData);
@@ -722,7 +723,7 @@
       logResult(responseData);
     }
 
-    // 전화 테스트용 번호
+    // 전화/문자 테스트용 번호
     const TEST_PHONE_NUMBER = '01031259348';
 
     // 번호가 입력된 전화 앱 열기 (통화는 사용자가 직접 누름)
@@ -733,6 +734,18 @@
       });
     }
     function callbackCallTelephone(responseData) {
+      logResult(responseData);
+    }
+
+    // 번호와 내용이 입력된 문자 앱 열기 (전송은 사용자가 직접 누름)
+    function sms() {
+      callBridge("sms", {
+        number: TEST_PHONE_NUMBER,
+        message: "문자 테스트입니다.\n1 & 2",
+        callback: "callbackSms"
+      });
+    }
+    function callbackSms(responseData) {
       logResult(responseData);
     }
 
