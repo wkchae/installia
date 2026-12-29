@@ -431,8 +431,8 @@
     }
 
     // 앱이 켜져 있을 때 받은 푸시 (네이티브 → 웹)
-    function onFcmMessage(data) {
-      log(data, "success");
+    function onFcmMessage(responseData) {
+      logResult(responseData);
     }
 
     /**
@@ -495,11 +495,12 @@
     const scanMode = new URLSearchParams(location.search).get("scan");
     if (scanMode) {
       document.body.classList.add("scan-window");
-      window.onBarcodeScanned = function (data) {
+      window.onBarcodeScanned = function (responseData) {
+        const res = parseResult(responseData);
         const item = document.createElement("li");
-        item.textContent = data.code;
+        item.textContent = res.result.code;
         document.getElementById("scanList").prepend(item);
-        log(data, "success");
+        logResult(responseData);
         if (scanMode === "once") stopScanBarcode(); // 1건만 받고 창 닫기
       };
     }
@@ -570,9 +571,9 @@
     }
 
     // 네트워크 상태가 바뀌거나 앱을 내렸다가 올렸을 때 (네이티브 → 웹)
-    // data는 객체: { isConnected: true, type: "wifi" }
-    function onNetworkStateChanged(data) {
-      log(data, data.isConnected ? "success" : "error");
+    // networkState 콜백과 같은 형식: { resultCode: 0, result: { isConnected: true, type: "wifi" } }
+    function onNetworkStateChanged(responseData) {
+      logResult(responseData);
     }
 
     // 디바이스 설정창 오픈
